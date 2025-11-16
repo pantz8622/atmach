@@ -1,0 +1,33 @@
+#!/bin/sh
+
+function usage() {
+  echo "`bold temp` - desc"
+  echo "usage:"
+  echo "\ttemp [opt] pos"
+}
+
+OPTIND=1
+while getopts ':h' opt; do
+  case ${opt} in
+    h)
+      usage
+      exit 0
+      ;;
+    :)
+      usage
+      exit 1
+      ;;
+    \?)
+      usage
+      exit 1
+      ;;
+  esac
+done
+shift $((OPTIND-1))
+
+if [[ $# -lt 1 ]]; then
+  usage
+  exit 1
+fi
+
+echo $1

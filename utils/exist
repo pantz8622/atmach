@@ -1,0 +1,40 @@
+#!/bin/sh
+
+function usage() {
+  echo "`bold exist` - whether tgt exist in an array"
+  echo "usage:"
+  echo "\texist tgt [arr]"
+}
+
+OPTIND=1
+while getopts ':h' opt; do
+  case ${opt} in
+    h)
+      usage
+      exit 0
+      ;;
+    :)
+      usage
+      exit 1
+      ;;
+    \?)
+      usage
+      exit 1
+      ;;
+  esac
+done
+shift $((OPTIND-1))
+
+if [[ $# -lt 1 ]]; then
+  usage
+  exit 1
+fi
+
+TGT=$1
+ARR=(${2:-`cat /dev/stdin`})
+
+if [[ $(indexof $TGT "${ARR[*]}") -ne -1 ]]; then
+  echo 1
+else
+  echo 0
+fi

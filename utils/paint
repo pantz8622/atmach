@@ -1,0 +1,73 @@
+#!/bin/sh
+
+COLOR_LIST=(default black red green yellow blue magenta cyan white gray brightblack brightred brightgreen brightyellow brightblue birghtmagenta brightcyan brightwhite)
+FG_LIST=(39 30 31 32 33 34 35 36 37 90 90 91 92 93 94 95 96 97)
+BG_LIST=(49 40 41 42 43 44 45 46 47 100 100 101 102 103 104 105 106 107)
+
+function usage() {
+  echo "`bold paint` - make output colorful"
+  echo "usage:"
+  echo "\tpaint [-bu] [str] fg,bg"
+  echo "\tpaint -c[bu] fg,bg"
+  echo "possible color:"
+  for c in ${COLOR_LIST[*]}; do
+    echo "\t$c"
+  done
+}
+
+CMD=paint
+MOD=''
+
+OPTIND=1
+while getopts ':hbuc' opt; do
+  case ${opt} in
+    b)
+      MOD+='1;'
+      ;;
+    u)
+      MOD+='4;'
+      ;;
+    c)
+      CMD=code
+      ;;
+    h)
+      usage
+      exit 0
+      ;;
+    :)
+      usage
+      exit 1
+      ;;
+    \?)
+      usage
+      exit 1
+      ;;
+  esac
+done
+shift $((OPTIND-1))
+
+if [[ $# -lt 1 ]]; then
+  usage
+  exit 1
+fi
+
+COLOR=(`list -s, ${@: -1}`)
+if [[ -n ${COLOR[0]} && $(exist ${COLOR[0]} "${COLOR_LIST[*]}") -eq 0 ||
+  -n ${COLOR[1]} && $(exist ${COLOR[1]} "${COLOR_LIST[*]}") -eq 0 ]]; then
+  echo "unknown color: `crit ${@: -1}`" >&2
+  exit 1
+fi
+
+FG=${FG_LIST[$(indexof ${COLOR[0]:-default} "${COLOR_LIST[*]}")]}
+BG=${BG_LIST[$(indexof ${COLOR[1]:-default} "${COLOR_LIST[*]}")]}
+
+case $CMD in
+  code)
+    echo "[${MOD}${BG};${FG}m"
+    ;;
+  paint)
+    set -- "${@: 1:$#-1}"
+    STR=${1:-`cat /dev/stdin`}
+    echo "\033[${MOD}${BG};${FG}m${STR}\033[0m"
+    ;;
+esac

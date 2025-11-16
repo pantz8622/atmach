@@ -1,0 +1,43 @@
+#!/bin/sh
+
+function usage() {
+  echo "`bold indexof` - index of tgt in an array"
+  echo "usage:"
+  echo "\tindexof tgt [arr]"
+}
+
+while getopts ':h' opt; do
+  case ${opt} in
+    h)
+      usage
+      exit 0
+      ;;
+    :)
+      usage
+      exit 1
+      ;;
+    \?)
+      usage
+      exit 1
+      ;;
+  esac
+done
+shift $((OPTIND-1))
+
+if [[ $# -lt 1 ]]; then
+  usage
+  exit 1
+fi
+
+TGT=$1
+ARR=(${2:-`cat /dev/stdin`})
+
+IDX=-1
+for i in ${!ARR[@]}; do
+  if [[ ${ARR[i]} = $TGT ]]; then
+    IDX=$i
+    break
+  fi
+done
+
+echo $IDX

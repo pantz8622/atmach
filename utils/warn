@@ -1,0 +1,29 @@
+#!/bin/sh
+
+function usage() {
+  echo "`bold warn` - warning message"
+  echo "usage:"
+  echo "\twarn [str]"
+}
+
+OPTIND=1
+while getopts ':h' opt; do
+  case ${opt} in
+    h)
+      usage
+      exit 0
+      ;;
+    :)
+      usage
+      exit 1
+      ;;
+    \?)
+      usage
+      exit 1
+      ;;
+  esac
+done
+shift $((OPTIND-1))
+
+STR=${1:-`cat /dev/stdin`}
+paint "$STR" yellow

@@ -1,0 +1,41 @@
+#!/bin/sh
+
+function usage() {
+  echo "`bold list` - list format conversion"
+  echo "usage:"
+  echo "list [-s<sep>] [-S<sep>] [list]"
+}
+
+ORISEP=$IFS
+DSTSEP=$IFS
+
+OPTIND=1
+while getopts ':hs:S:' opt; do
+  case ${opt} in
+    s)
+      ORISEP=${OPTARG}
+      ;;
+    S)
+      DSTSEP=${OPTARG}
+      ;;
+    h)
+      usage
+      exit 0
+      ;;
+    :)
+      usage
+      exit 1
+      ;;
+    \?)
+      usage
+      exit 1
+      ;;
+  esac
+done
+shift $((OPTIND-1))
+
+IFS=$ORISEP
+LIST=(${1:-`cat /dev/stdin`})
+IFS=$DSTSEP
+echo "${LIST[*]}"
+
